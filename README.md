@@ -30,6 +30,7 @@ dependencies, Python ≥ 3.10, MIT.
 
 ```bash
 pip install restore-point-lab
+# PyPI release prepared; until it lands: pip install git+https://github.com/jenam977-dot/restore-point-lab.git
 ```
 
 ## Quick start
@@ -47,6 +48,23 @@ Exit codes: `0` pass, `1` findings at/above `--fail-on` (default `high`) or
 score below `--min-score`, `2` usage/input error.
 
 ## The bad preset, in one paragraph
+
+Sample output (`restore-lab examples/bad.json`, trimmed):
+
+```text
+Restore Point Lab — orders-db (as of 2026-12-27T02:00:00Z)
+Verdict: BLOCK   Score: 0/100 (F)
+Snapshots: 30   Restorable points: 23
+Headline: newest restorable inc-20261219 (2026-12-19T02:00:00Z, 192h data loss, ~5.74h to restore, 23-set chain)
+Targets: RPO 24h · RTO 4h · retention 30d · max chain 14
+
+Disaster scenarios (newest restorable after the loss):
+  [RPO BREACH] site_loss: — (nothing restorable)
+  [RPO BREACH] ransomware: — (nothing restorable)
+  [RPO BREACH] unverified_is_corrupt: — (nothing restorable)
+  [RPO BREACH] credential:domain-admin: — (nothing restorable)
+  [RPO BREACH] lose:full-20261127: — (nothing restorable)
+```
 
 A 500 GB full from 27 Nov, then 29 daily incrementals on one local NAS,
 unencrypted, never verified, never restore-tested, all deletable with the
@@ -123,6 +141,20 @@ timeline (bar height = chain length, red = unrestorable).
 - It cannot verify that a checksum is *actually* ok — it reasons about the
   verification evidence you record. That is the point: unrecorded
   verification is treated as no verification.
+
+## Contributing
+
+Issues and pull requests are welcome. Please include a minimal reproduction
+(input file or scenario) for bugs, and a failing test for behaviour changes.
+
+```bash
+pip install -e . pytest
+python -m pytest -q
+```
+
+Keep changes small and deterministic: no network calls in tests, no new
+runtime dependencies without discussion, and never print secret values in
+reports or test output.
 
 ## License
 
